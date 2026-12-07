@@ -229,8 +229,9 @@ public class PerServerConnectionPool implements IConnectionPool {
 
         Deque<PooledConnection> pool = connectionsPerEventLoop.get(eventLoop);
         if (pool == null) {
-            pool = new ConcurrentLinkedDeque<>();
-            connectionsPerEventLoop.putIfAbsent(eventLoop, pool);
+            Deque<PooledConnection> newPool = new ConcurrentLinkedDeque<>();
+            Deque<PooledConnection> existing = connectionsPerEventLoop.putIfAbsent(eventLoop, newPool);
+            pool = existing != null ? existing : newPool;
         }
         return pool;
     }
